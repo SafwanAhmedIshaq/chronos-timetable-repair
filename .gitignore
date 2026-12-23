@@ -15,3 +15,4 @@ CEP-Project-Report-08122026-104453am.docx
 # personal documents (names / student IDs) - kept local only
 *.docx
 *.pdf
+.test-artifacts/

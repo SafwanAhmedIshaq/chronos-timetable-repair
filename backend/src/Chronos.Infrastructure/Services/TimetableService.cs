@@ -164,7 +164,7 @@ public class TimetableService(
         timetable.PublishedBy = user.Username;
         timetable.QualityPenalty = (await QualityAsync(timetable)).Total;
 
-        notifications.Broadcast("Timetable published", $"Version {timetable.VersionNumber} ({timetable.Name}) is now the official timetable.");
+        notifications.Broadcast("Timetable published", $"Version {timetable.VersionNumber} ({timetable.Name}) is now the official exam timetable.");
         if (current is not null && notifyAffected)
             await notifications.NotifyAffectedAsync(current, timetable, $"Timetable v{timetable.VersionNumber}: your exams changed");
         audit.Record("Publish", nameof(Timetable), timetable.Id, $"v{timetable.VersionNumber} published" + (current is null ? "." : $", v{current.VersionNumber} archived."));

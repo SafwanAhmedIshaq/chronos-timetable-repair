@@ -160,10 +160,10 @@ export class RepairsPage implements OnInit {
   }
 
   approve(p: Proposal) {
-    if (!confirm(`Approve "${this.label(p)}" and publish it? ${p.sessionsMoved} session(s) will move and affected people will be notified.`)) return;
+    if (!confirm(`Approve "${this.label(p)}" and publish it? ${p.sessionsMoved} exam(s) will move and affected people will be notified.`)) return;
     this.busy.set(true);
     this.api.approve(p.id).subscribe({
-      next: r => { this.busy.set(false); this.toast.success(`Approved. v${r.timetable.versionNumber} is now the published timetable.`); this.loadBatch(p.batchId); },
+      next: r => { this.busy.set(false); this.toast.success(`Approved. v${r.timetable.versionNumber} is now the published exam timetable.`); this.loadBatch(p.batchId); },
       error: e => { this.busy.set(false); this.toast.error(errorMessage(e)); }
     });
   }

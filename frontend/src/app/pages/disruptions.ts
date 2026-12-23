@@ -25,7 +25,7 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
             <select [(ngModel)]="form.type">
               <option value="FacultyAbsence">Invigilator absence</option>
               <option value="RoomClosure">Room closure</option>
-              <option value="SlotBlocked">Slot blocked (all rooms)</option>
+              <option value="SlotBlocked">Sitting blocked (all rooms)</option>
             </select></div>
           @if (form.type === 'FacultyAbsence') {
             <div><label>Invigilator</label><select [(ngModel)]="form.facultyId">@for (f of faculty(); track f.id) { <option [ngValue]="f.id">{{ f.name }}</option> }</select></div>
@@ -35,13 +35,13 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
           }
           <div><label>When</label>
             <select [(ngModel)]="form.scope">
-              <option value="week">Whole week</option><option value="day">One day</option><option value="slot">One time slot</option>
+              <option value="week">Whole week</option><option value="day">One day</option><option value="slot">One sitting</option>
             </select></div>
           @if (form.scope === 'day') {
             <div><label>Day</label><select [(ngModel)]="form.day">@for (d of [0,1,2,3,4]; track d) { <option [ngValue]="d">{{ days[d] }}</option> }</select></div>
           }
           @if (form.scope === 'slot') {
-            <div><label>Time slot</label><select [(ngModel)]="form.timeSlotId">@for (s of slots(); track s.id) { <option [ngValue]="s.id">{{ label(s) }}</option> }</select></div>
+            <div><label>Sitting</label><select [(ngModel)]="form.timeSlotId">@for (s of slots(); track s.id) { <option [ngValue]="s.id">{{ label(s) }}</option> }</select></div>
           }
           <div><label>Exam week (optional)</label><input type="number" min="1" max="20" [(ngModel)]="form.week" placeholder="e.g. 7"></div>
         </div>

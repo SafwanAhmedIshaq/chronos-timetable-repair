@@ -98,7 +98,7 @@ type View = 'section' | 'faculty' | 'room' | 'all';
                 @if (s.isLocked || s.isCompleted) {
                   <div class="alert alert-info small">Locked/completed exams cannot be moved.</div>
                 } @else {
-                  <div class="field"><label>Move to slot</label>
+                  <div class="field"><label>Move to sitting</label>
                     <select [(ngModel)]="moveSlot" (ngModelChange)="check()">@for (x of slots(); track x.id) { <option [ngValue]="x.id">{{ slotText(x.id) }}</option> }</select></div>
                   <div class="field"><label>Room</label>
                     <select [(ngModel)]="moveRoom" (ngModelChange)="check()">@for (r of rooms(); track r.id) { <option [ngValue]="r.id">{{ r.code }} ({{ r.type }}, {{ r.capacity }})</option> }</select></div>
