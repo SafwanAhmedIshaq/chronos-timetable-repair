@@ -105,7 +105,7 @@ Infeasible or timed-out results are stored as `Failed` proposals and can never b
 5. **Find repairs** (all three strategies). On the comparison table:
    - Minimal perturbation: only the 3 affected exams move
    - Greedy: similar moves, sometimes lower quality or a failure
-   - Full regeneration: all 40 exams move
+   - Full regeneration: 39–40 of 40 exams move
 6. Open the MPP proposal: the *From → To* list and the grid with moved exams in amber.
    **Approve & publish.**
 7. **Login as `nauman`** (invigilator) → Notifications shows "your exam schedule changed".

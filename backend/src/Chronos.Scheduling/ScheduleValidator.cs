@@ -108,7 +108,7 @@ public static class ScheduleValidator
             var slot = g.First().Slot;
             var labels = string.Join(", ", g.Select(x => x.Session.Label));
             conflicts.Add(new Conflict(type, ConflictSeverity.Hard,
-                $"{describe(g)} on {TimeSlot.DayNames[slot.Day]} period {slot.Period}: {labels}.",
+                $"{describe(g)} on {TimeSlot.DayNames[slot.Day]} sitting {slot.Period}: {labels}.",
                 g.Select(x => x.Session.Key).ToList()));
         }
     }
