@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Chronos.Api/Chronos.Api.csproj" />
+    <Project Path="src/Chronos.Domain/Chronos.Domain.csproj" />
+    <Project Path="src/Chronos.Infrastructure/Chronos.Infrastructure.csproj" />
+    <Project Path="src/Chronos.Scheduling/Chronos.Scheduling.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Chronos.Tests/Chronos.Tests.csproj" />
+  </Folder>
+</Solution>

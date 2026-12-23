@@ -1,0 +1,17 @@
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
+node_modules/
+dist/
+.angular/
+.vs/
+*.user
+~$*
+CEP-Project-Report-Chronos.docx
+CEP-Project-Report-Chronos.pdf
+CEP-Project-Report-08122026-104453am.docx
+# personal documents (names / student IDs) - kept local only
+*.docx
+*.pdf

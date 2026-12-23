@@ -1,0 +1,26 @@
+# Chronos: SQL Server + ASP.NET Core API + Angular (nginx). Open http://localhost:8080
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "Chronos_Str0ng!Pass"
+    ports: ["14330:1433"]   # host 14330 avoids clashing with a local SQL Server
+    volumes: [sqldata:/var/opt/mssql]
+
+  api:
+    build: ./backend
+    depends_on: [db]
+    environment:
+      Database__Provider: SqlServer
+      ConnectionStrings__Chronos: "Server=db;Database=Chronos;User Id=sa;Password=Chronos_Str0ng!Pass;TrustServerCertificate=True"
+      Jwt__Key: "replace-this-with-a-long-random-production-secret-0123456789abcdef"
+    ports: ["5081:8080"]    # API directly (the web app reaches it through nginx)
+
+  web:
+    build: ./frontend
+    depends_on: [api]
+    ports: ["8080:80"]
+
+volumes:
+  sqldata:
