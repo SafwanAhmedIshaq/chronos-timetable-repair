@@ -39,7 +39,7 @@ export interface GenerateResponse { success: boolean; status: string; messages: 
 export interface Disruption {
   id: number; type: DisruptionType; facultyId?: number; facultyName?: string; roomId?: number; roomCode?: string;
   day?: number; timeSlotId?: number; slotLabel?: string; week?: number; reason: string; isActive: boolean;
-  createdAt: string; createdBy: string; affectedSessions: number; scope: string;
+  createdAt: string; createdBy: string; affectedSessions: number; scope: string; date?: string;
 }
 export interface Proposal {
   id: number; batchId: string; baseTimetableId: number; proposedTimetableId?: number; strategy: RepairStrategy;
@@ -68,8 +68,20 @@ export const STRATEGY_LABEL: Record<RepairStrategy, string> = {
   Greedy: 'Greedy rescheduling',
   FullRegeneration: 'Full regeneration (CP-SAT)'
 };
+// ---- Exam calendar: real dates for the exam week (loaded once from /api/calendar at start-up) ----
+export interface ExamCalendar { weekStart: string; weekEnd: string; today: string; days: string[]; }
+let calendar: ExamCalendar | null = null;
+export function setCalendar(c: ExamCalendar | null) { calendar = c; }
+export function getCalendar() { return calendar; }
+/** ISO date (yyyy-MM-dd) of an exam day number, e.g. 3 -> "2026-12-31". */
+export function dayIso(day: number): string | null { return calendar?.days[day] ?? null; }
+/** Short date of an exam day number, e.g. "31 Dec". */
+export function dayDate(day: number): string {
+  const iso = dayIso(day);
+  return iso ? new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }) : '';
+}
 export function slotLabel(s?: TimeSlot): string {
-  return s ? `${DAYS[s.day].slice(0, 3)} S${s.period} (${s.start.slice(0, 5)}–${s.end.slice(0, 5)})` : '';
+  return s ? `${DAYS[s.day].slice(0, 3)} ${dayDate(s.day)} · S${s.period} (${s.start.slice(0, 5)}–${s.end.slice(0, 5)})`.replace('  ', ' ') : '';
 }
 export function sessionKey(s: { offeringId: number; sessionIndex: number }): string {
   return `${s.offeringId}:${s.sessionIndex}`;

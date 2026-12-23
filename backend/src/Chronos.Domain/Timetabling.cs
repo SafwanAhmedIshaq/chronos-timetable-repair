@@ -74,6 +74,8 @@ public class Disruption
     public int? TimeSlotId { get; set; }
     public TimeSlot? TimeSlot { get; set; }
     public int? Week { get; set; }
+    /// <summary>Calendar date of the disruption (must be today or later, inside the exam week).</summary>
+    public DateOnly? Date { get; set; }
     public string Reason { get; set; } = string.Empty;
     public bool IsActive { get; set; } = true;
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;

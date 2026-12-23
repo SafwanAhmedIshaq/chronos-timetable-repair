@@ -1,13 +1,13 @@
 # Chronos — Demo & Test Workflow
 
-This is the live test workflow for presenting Chronos. Each test case says who signs in, what to click, and what the audience should see. Tick the box when it passes. The whole run takes about 12 minutes.
+This is the live test workflow for presenting Chronos. Each test case says who signs in, what to click, and what the audience should see. Tick the box when it passes. The whole run takes about 13 minutes.
 
 ## Before you start
 
 - Double-click **START-CHRONOS.bat** (or keep the app running) and open **http://localhost:4200**.
 - For a clean start, double-click **RESET-DEMO.bat** first. It restores a fresh exam week; wait 20 seconds and refresh the browser.
 - All passwords are **Chronos@123**. On the login page, the small buttons (admin, coordinator, nauman, student) fill in the login for you.
-- The starting exam timetable is always the same after a reset, so the days, rooms and numbers below will match what you see.
+- The starting exam timetable is always the same after a reset, so the days, rooms and numbers below will match what you see. The exam week is the next Monday–Saturday (shown under each day in the timetable; e.g. Mon 28 Dec – Sat 2 Jan when presenting before 28 Dec).
 
 ## A. Sign-in and roles
 
@@ -43,27 +43,28 @@ This is the live test workflow for presenting Chronos. Each test case says who s
 
 | ID | Test | Sign in as | Steps | Expected result | Pass |
 |---|---|---|---|---|---|
-| TC-11 | Record an invigilator absence | admin | Disruptions → Type: Invigilator absence → Invigilator: Engr. Muhammad Nauman → When: One day → Day: Thursday → Reason: Medical leave → Record disruption. | Message: 1 published exam is affected (his SEL-311 practical for BSE-5B on Thursday). | ☐ |
-| TC-12 | Record a room closure | admin | Type: Room closure → Room: R-201 → One day → Wednesday → Reason: Hall booked → Record disruption. | 2 published exams are affected (SEN-311 for BSE-5B and SEN-420 for BSE-7A). The dashboard now shows hard conflicts. | ☐ |
-| TC-13 | Compare three repair strategies | admin | In Find repairs keep all three strategies ticked → click Find repairs. | Comparison table: Minimal perturbation moves only the 3 broken exams; Greedy also 3; Full regeneration moves almost everything (39–40 of 40). Minimal perturbation is starred. The least disruptive feasible option is starred. | ☐ |
-| TC-14 | Coordinator cannot approve | coordinator | Sign in as coordinator → Repair Proposals → open the latest batch. | No Approve button, only Reject, with the note “Only administrators can approve a repair.” | ☐ |
-| TC-15 | Approve and publish | admin | Sign in as admin → Repair Proposals → open the batch → on the starred row click Approve & publish → OK. | Toast: “Approved. v2 is now the published exam timetable.” Moved exams are listed From → To. | ☐ |
+| TC-11 | A past date is rejected | admin | 1. Disruptions → When: One day → in Date type yesterday's date. 2. Click Record disruption. | The date box turns red and says “The date cannot be in the past (today is …)”. Nothing is saved; the server rejects it too (and also Sundays and dates outside the exam week). | ☐ |
+| TC-12 | Record an invigilator absence | admin | Disruptions → Type: Invigilator absence → Invigilator: Engr. Muhammad Nauman → When: One day → Date: the Thursday of the exam week (e.g. 31 Dec) → Reason: Medical leave → Record disruption. | Message: 1 published exam is affected (his SEL-311 practical for BSE-5B on Thursday). | ☐ |
+| TC-13 | Record a room closure | admin | Type: Room closure → Room: R-201 → One day → Date: the Wednesday of the exam week (e.g. 30 Dec) → Reason: Hall booked → Record disruption. | 2 published exams are affected (SEN-311 for BSE-5B and SEN-420 for BSE-7A). The dashboard now shows hard conflicts. | ☐ |
+| TC-14 | Compare three repair strategies | admin | In Find repairs keep all three strategies ticked → click Find repairs. | Comparison table: Minimal perturbation moves only the 3 broken exams; Greedy also 3; Full regeneration moves almost everything (39–40 of 40). Minimal perturbation is starred. The least disruptive feasible option is starred. | ☐ |
+| TC-15 | Coordinator cannot approve | coordinator | Sign in as coordinator → Repair Proposals → open the latest batch. | No Approve button, only Reject, with the note “Only administrators can approve a repair.” | ☐ |
+| TC-16 | Approve and publish | admin | Sign in as admin → Repair Proposals → open the batch → on the starred row click Approve & publish → OK. | Toast: “Approved. v2 is now the published exam timetable.” Moved exams are listed From → To. | ☐ |
 
 ## F. What students and invigilators see
 
 | ID | Test | Sign in as | Steps | Expected result | Pass |
 |---|---|---|---|---|---|
-| TC-16 | Student is notified | student | Sign in as student → Notifications, then My Exams. | Notice: “Your exam schedule changed for SEN-311, SEL-311…”. My Exams: SEL-311 moved Thursday → Friday, SEN-311 stays Wednesday in a new room; still one paper per day. | ☐ |
-| TC-17 | Invigilator view | nauman | Sign in as nauman → My Exams and Notifications. | Only his own exams; nothing on Thursday any more (the practical is now Friday); an “exam schedule changed” notice. | ☐ |
+| TC-17 | Student is notified | student | Sign in as student → Notifications, then My Exams. | Notice: “Your exam schedule changed for SEN-311, SEL-311…”. My Exams: SEL-311 moved Thursday → Friday, SEN-311 stays Wednesday in a new room; still one paper per day. | ☐ |
+| TC-18 | Invigilator view | nauman | Sign in as nauman → My Exams and Notifications. | Only his own exams; nothing on Thursday any more (the practical is now Friday); an “exam schedule changed” notice. | ☐ |
 
 ## G. Versions, audit and evaluation
 
 | ID | Test | Sign in as | Steps | Expected result | Pass |
 |---|---|---|---|---|---|
-| TC-18 | Version history and rollback | admin | Versions & Publishing → click Compare on v1 and on the new version. | Only the moved exams differ. Roll back on v1 would restore it as a new version (show the button; optional to click). | ☐ |
-| TC-19 | Audit trail | admin | Open Audit Trail. | Every action above (room added/deleted, disruptions, approval, publish) with user and time. | ☐ |
-| TC-20 | Benchmark | admin | Benchmark → Scenarios 4 → Run. | After about a minute: average exams moved per strategy; minimal perturbation is lowest. | ☐ |
-| TC-21 | Automated tests | — | Double-click RUN-TESTS.bat in the project folder. | 14 tests run (validator, CP-SAT generation and repair, one-exam-per-day rule, API login, roles, approval flow): Passed 14, Failed 0. | ☐ |
+| TC-19 | Version history and rollback | admin | Versions & Publishing → click Compare on v1 and on the new version. | Only the moved exams differ. Roll back on v1 would restore it as a new version (show the button; optional to click). | ☐ |
+| TC-20 | Audit trail | admin | Open Audit Trail. | Every action above (room added/deleted, disruptions, approval, publish) with user and time. | ☐ |
+| TC-21 | Benchmark | admin | Benchmark → Scenarios 4 → Run. | After about a minute: average exams moved per strategy; minimal perturbation is lowest. | ☐ |
+| TC-22 | Automated tests | — | Double-click RUN-TESTS.bat in the project folder. | 17 tests run (validator, CP-SAT generation and repair, one-exam-per-day rule, date rules, API login, roles, approval flow): Passed 17, Failed 0. | ☐ |
 
 ## After the demo
 

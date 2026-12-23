@@ -29,6 +29,7 @@ public static class DependencyInjection
         services.AddSingleton<GreedyRepairEngine>();
         services.AddSingleton<BenchmarkRunner>();
         services.AddScoped<ProblemBuilder>();
+        services.AddSingleton<ExamCalendar>();
         services.AddScoped<AuditService>();
         services.AddScoped<NotificationService>();
         services.AddScoped<TimetableService>();

@@ -26,7 +26,7 @@ public static class ChangeMapper
 [ApiController]
 [Route("api/disruptions")]
 [Authorize(Roles = Roles.Staff)]
-public class DisruptionsController(ChronosDbContext db, TimetableService timetables, AuditService audit, ICurrentUser user) : ControllerBase
+public class DisruptionsController(ChronosDbContext db, TimetableService timetables, AuditService audit, ICurrentUser user, ExamCalendar calendar) : ControllerBase
 {
     [HttpGet]
     public async Task<IEnumerable<DisruptionDto>> List()
@@ -52,13 +52,34 @@ public class DisruptionsController(ChronosDbContext db, TimetableService timetab
         }
         if (request.TimeSlotId is int sid && !await db.TimeSlots.AnyAsync(s => s.Id == sid)) throw new AppException("Unknown time slot.");
 
+        // Dates: a date entered by the user is checked (not in the past, inside the exam week) and
+        // turned into the exam-day number the scheduler uses. A day number without a date is
+        // checked the same way through its calendar date.
+        var day = request.Day;
+        DateOnly? date = request.Date;
+        if (request.TimeSlotId is int slotId) day = (await db.TimeSlots.FindAsync(slotId))!.Day;
+        if (date is DateOnly entered)
+        {
+            var (resolved, error) = calendar.Resolve(entered);
+            if (error is not null) throw new AppException(error);
+            if (request.TimeSlotId is not null && day != resolved) throw new AppException($"That sitting is not on {entered:dddd d MMM}.");
+            day = resolved;
+        }
+        else if (day is int d0)
+        {
+            if (d0 >= ExamCalendar.ExamDays) throw new AppException("There are no exams on that day.");
+            if (calendar.DateOf(d0) < calendar.Today) throw new AppException($"The date cannot be in the past ({calendar.Label(d0)} has already passed).");
+            date = calendar.DateOf(d0);
+        }
+
         var d = new Disruption
         {
             Type = request.Type,
             FacultyId = request.Type == DisruptionType.FacultyAbsence ? request.FacultyId : null,
             RoomId = request.Type == DisruptionType.RoomClosure ? request.RoomId : null,
-            Day = request.TimeSlotId is null ? request.Day : null,
+            Day = request.TimeSlotId is null ? day : null,
             TimeSlotId = request.TimeSlotId,
+            Date = date,
             Week = request.Week,
             Reason = request.Reason.Trim(),
             CreatedBy = user.Username
@@ -93,7 +114,7 @@ public class DisruptionsController(ChronosDbContext db, TimetableService timetab
         return NoContent();
     }
 
-    private static DisruptionDto ToDto(Disruption d, List<TimeSlot> slots, Timetable? published)
+    private DisruptionDto ToDto(Disruption d, List<TimeSlot> slots, Timetable? published)
     {
         var affectedSlots = ProblemBuilder.AffectedSlots(d, slots).ToHashSet();
         var affected = published?.Sessions.Count(s => !s.IsCompleted && affectedSlots.Contains(s.TimeSlotId) && d.Type switch
@@ -103,7 +124,8 @@ public class DisruptionsController(ChronosDbContext db, TimetableService timetab
             _ => true
         }) ?? 0;
         return new DisruptionDto(d.Id, d.Type, d.FacultyId, d.Faculty?.Name, d.RoomId, d.Room?.Code, d.Day, d.TimeSlotId,
-            d.TimeSlot?.Label, d.Week, d.Reason, d.IsActive, d.CreatedAt, d.CreatedBy, affected);
+            d.TimeSlot?.Label, d.Week, d.Reason, d.IsActive, d.CreatedAt, d.CreatedBy, affected,
+            d.Date ?? (d.Day is int dd ? calendar.DateOf(dd) : d.TimeSlot is not null ? calendar.DateOf(d.TimeSlot.Day) : null));
     }
 }
 
@@ -143,4 +165,15 @@ public class RepairsController(RepairService repairs, ChronosDbContext db, IConf
         await repairs.RejectAsync(id);
         return NoContent();
     }
+}
+
+/// <summary>Real calendar dates of the exam week, for the timetable headers and date pickers.</summary>
+[ApiController]
+[Route("api/calendar")]
+[AllowAnonymous]
+public class CalendarController(ExamCalendar calendar) : ControllerBase
+{
+    [HttpGet]
+    public ExamCalendarDto Get() => new(calendar.WeekStart, calendar.WeekEnd, calendar.Today,
+        Enumerable.Range(0, ExamCalendar.ExamDays).Select(calendar.DateOf).ToList());
 }

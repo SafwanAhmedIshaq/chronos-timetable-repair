@@ -6,7 +6,7 @@ import { forkJoin } from 'rxjs';
 import { Api } from '../core/api';
 import { errorMessage } from '../core/auth';
 import { ToastService } from '../core/toast';
-import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATEGY_LABEL, TimeSlot, slotLabel } from '../core/models';
+import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATEGY_LABEL, TimeSlot, getCalendar, slotLabel } from '../core/models';
 
 /** Record faculty absences, room closures and blocked slots, then ask for repairs. */
 @Component({
@@ -37,14 +37,15 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
             <select [(ngModel)]="form.scope">
               <option value="week">Whole week</option><option value="day">One day</option><option value="slot">One sitting</option>
             </select></div>
-          @if (form.scope === 'day') {
-            <div><label>Day</label><select [(ngModel)]="form.day">@for (d of [0,1,2,3,4]; track d) { <option [ngValue]="d">{{ days[d] }}</option> }</select></div>
+          @if (form.scope !== 'week') {
+            <div><label>Date</label><input type="date" [(ngModel)]="form.date" (ngModelChange)="dateChanged()" [min]="cal?.today" [max]="cal?.weekEnd" [class.invalid]="!!dateError()"></div>
           }
           @if (form.scope === 'slot') {
-            <div><label>Sitting</label><select [(ngModel)]="form.timeSlotId">@for (s of slots(); track s.id) { <option [ngValue]="s.id">{{ label(s) }}</option> }</select></div>
+            <div><label>Sitting</label><select [(ngModel)]="form.timeSlotId">@for (s of slotsOnDate(); track s.id) { <option [ngValue]="s.id">{{ label(s) }}</option> }</select></div>
           }
-          <div><label>Exam week (optional)</label><input type="number" min="1" max="20" [(ngModel)]="form.week" placeholder="e.g. 7"></div>
         </div>
+        @if (form.scope !== 'week' && dateError()) { <div class="alert alert-danger small" style="margin-top:10px">{{ dateError() }}</div> }
+        @if (cal) { <p class="small muted" style="margin-top:8px">Exam week: {{ cal.weekStart | date:'EEE d MMM' }} – {{ cal.weekEnd | date:'EEE d MMM y' }} · today is {{ cal.today | date:'d MMM y' }}</p> }
         <div class="field" style="margin-top:12px"><label>Reason</label><input [(ngModel)]="form.reason" placeholder="e.g. Medical leave, AC maintenance"></div>
         <button class="btn btn-primary" (click)="save()">Record disruption</button>
       </div>
@@ -57,7 +58,6 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
         }
         <div class="form-grid" style="margin-top:10px">
           <div><label>Solver time limit (s)</label><input type="number" min="1" max="120" [(ngModel)]="timeLimit"></div>
-          <div><label>Week (optional)</label><input type="number" min="1" max="20" [(ngModel)]="repairWeek"></div>
           <div><button class="btn btn-primary" (click)="findRepairs()" [disabled]="busy() || !strategies.size">
             @if (busy()) { <span class="spinner"></span> Solving… } @else { Find repairs } </button></div>
         </div>
@@ -68,13 +68,12 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
       <h2>Disruption log</h2>
       <div class="table-wrap">
         <table>
-          <tr><th>Type</th><th>Affects</th><th>When</th><th>Week</th><th>Reason</th><th>Exams hit</th><th>Status</th><th></th></tr>
+          <tr><th>Type</th><th>Affects</th><th>When</th><th>Reason</th><th>Exams hit</th><th>Status</th><th></th></tr>
           @for (d of list(); track d.id) {
             <tr>
               <td>{{ typeLabel(d.type) }}</td>
               <td>{{ d.facultyName || d.roomCode || 'All rooms' }}</td>
               <td>{{ d.scope }}</td>
-              <td>{{ d.week ?? '—' }}</td>
               <td>{{ d.reason }}<div class="small muted">{{ d.createdBy }} · {{ d.createdAt | date:'short' }}</div></td>
               <td>@if (d.isActive && d.affectedSessions) { <span class="pill pill-bad">{{ d.affectedSessions }}</span> } @else { {{ d.affectedSessions }} }</td>
               <td><span class="pill" [class]="d.isActive ? 'pill pill-warn' : 'pill'">{{ d.isActive ? 'Active' : 'Resolved' }}</span></td>
@@ -83,7 +82,7 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
                 <button class="btn btn-sm btn-danger" (click)="remove(d)">Delete</button>
               </td>
             </tr>
-          } @empty { <tr><td colspan="8" class="empty">No disruptions recorded.</td></tr> }
+          } @empty { <tr><td colspan="7" class="empty">No disruptions recorded.</td></tr> }
         </table>
       </div>
     </div>`
@@ -102,14 +101,29 @@ export class DisruptionsPage implements OnInit {
   protected readonly allStrategies: RepairStrategy[] = ['MinimalPerturbation', 'Greedy', 'FullRegeneration'];
   protected strategies = new Set<RepairStrategy>(this.allStrategies);
   protected timeLimit = 15;
-  protected repairWeek: number | null = null;
-  protected form: any = { type: 'FacultyAbsence', scope: 'day', day: 0, reason: '' };
+  protected readonly cal = getCalendar();
+  protected form: any = { type: 'FacultyAbsence', scope: 'day', date: this.cal?.weekStart ?? '', reason: '' };
+  protected readonly dateError = signal<string | null>(null);
+
+  /** Client-side check, mirrored by the server: no past dates, no Sundays, inside the exam week. */
+  dateChanged() { this.dateError.set(this.checkDate(this.form.date)); const first = this.slotsOnDate()[0]; if (first) this.form.timeSlotId = first.id; }
+  checkDate(value: string): string | null {
+    if (!value) return 'Choose a date.';
+    const c = this.cal; if (!c) return null;
+    const fmt = (iso: string) => new Date(iso + 'T00:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
+    if (value < c.today) return `The date cannot be in the past (today is ${fmt(c.today)}).`;
+    if (new Date(value + 'T00:00:00').getDay() === 0) return 'There are no exams on Sunday. Exams run Monday to Saturday.';
+    if (value < c.weekStart || value > c.weekEnd) return `The date must be inside the exam week (${fmt(c.weekStart)} – ${fmt(c.weekEnd)}).`;
+    return null;
+  }
+  dayOfDate(value: string): number { return this.cal ? this.cal.days.indexOf(value) : -1; }
+  slotsOnDate() { const d = this.dayOfDate(this.form.date); return this.slots().filter(s => s.day === d); }
 
   ngOnInit() {
     forkJoin([this.api.list<Faculty>('faculty'), this.api.list<Room>('rooms'), this.api.list<TimeSlot>('timeslots')])
       .subscribe(([f, r, s]) => {
         this.faculty.set(f); this.rooms.set(r); this.slots.set(s);
-        this.form.facultyId = f[0]?.id; this.form.roomId = r[0]?.id; this.form.timeSlotId = s[0]?.id;
+        this.form.facultyId = f[0]?.id; this.form.roomId = r[0]?.id; this.dateChanged();
       });
     this.reload();
   }
@@ -121,11 +135,16 @@ export class DisruptionsPage implements OnInit {
 
   save() {
     const f = this.form;
+    if (f.scope !== 'week') {
+      const err = this.checkDate(f.date);
+      this.dateError.set(err);
+      if (err) { this.toast.error(err); return; }
+    }
     const body: Partial<Disruption> = {
-      type: f.type, reason: f.reason, week: f.week || undefined,
+      type: f.type, reason: f.reason,
       facultyId: f.type === 'FacultyAbsence' ? f.facultyId : undefined,
       roomId: f.type === 'RoomClosure' ? f.roomId : undefined,
-      day: f.scope === 'day' ? f.day : undefined,
+      date: f.scope !== 'week' ? f.date : undefined,
       timeSlotId: f.scope === 'slot' ? f.timeSlotId : undefined
     };
     this.api.createDisruption(body).subscribe({
@@ -146,7 +165,7 @@ export class DisruptionsPage implements OnInit {
 
   findRepairs() {
     this.busy.set(true);
-    this.api.findRepairs(this.repairWeek || null, this.timeLimit, [...this.strategies]).subscribe({
+    this.api.findRepairs(null, this.timeLimit, [...this.strategies]).subscribe({
       next: b => { this.busy.set(false); this.router.navigate(['/repairs', b.batchId]); },
       error: e => { this.busy.set(false); this.toast.error(errorMessage(e)); }
     });

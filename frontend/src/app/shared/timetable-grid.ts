@@ -1,5 +1,5 @@
 import { Component, computed, input, output } from '@angular/core';
-import { DAYS, Session, TimeSlot, sessionKey } from '../core/models';
+import { DAYS, Session, TimeSlot, dayDate, sessionKey } from '../core/models';
 
 /**
  * Week grid: periods down, days across. Shows whatever sessions it is given, highlights
@@ -10,7 +10,7 @@ import { DAYS, Session, TimeSlot, sessionKey } from '../core/models';
   template: `
     <div class="tt" [style.--days]="days().length">
       <div class="tt-head">Sitting</div>
-      @for (d of days(); track d) { <div class="tt-head">{{ dayNames[d] }}</div> }
+      @for (d of days(); track d) { <div class="tt-head">{{ dayNames[d] }}@if (date(d)) { <div class="tt-date">{{ date(d) }}</div> }</div> }
       @for (p of periods(); track p.period) {
         <div class="tt-time"><b>Sitting {{ p.period }}</b>{{ p.start }}–{{ p.end }}</div>
         @for (d of days(); track d) {
@@ -49,6 +49,7 @@ export class TimetableGridComponent {
   readonly sessionClick = output<Session>();
 
   protected readonly dayNames = DAYS;
+  protected date(d: number) { return dayDate(d); }
   protected readonly days = computed(() => [...new Set(this.slots().map(s => s.day))].sort());
   protected readonly periods = computed(() => {
     const map = new Map<number, { period: number; start: string; end: string }>();

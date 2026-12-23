@@ -76,16 +76,19 @@ public record DisruptionRequest(
     [Range(0, 6)] int? Day,
     int? TimeSlotId,
     [Range(1, 20)] int? Week,
-    [Required, StringLength(300, MinimumLength = 3)] string Reason);
+    [Required, StringLength(300, MinimumLength = 3)] string Reason,
+    DateOnly? Date = null);
 
 public record DisruptionDto(
     int Id, DisruptionType Type, int? FacultyId, string? FacultyName, int? RoomId, string? RoomCode,
     int? Day, int? TimeSlotId, string? SlotLabel, int? Week, string Reason, bool IsActive,
-    DateTime CreatedAt, string CreatedBy, int AffectedSessions)
+    DateTime CreatedAt, string CreatedBy, int AffectedSessions, DateOnly? Date = null)
 {
-    public string Scope => TimeSlotId is not null ? SlotLabel ?? "One slot"
-        : Day is int d ? $"All of {TimeSlot.DayNames[d]}" : "Whole week";
+    public string Scope => TimeSlotId is not null ? (Date is DateOnly sd ? $"{sd:ddd d MMM}, " : "") + (SlotLabel ?? "One sitting")
+        : Day is int d ? (Date is DateOnly dd ? $"All of {dd:dddd d MMM yyyy}" : $"All of {TimeSlot.DayNames[d]}") : "Whole exam week";
 }
+
+public record ExamCalendarDto(DateOnly WeekStart, DateOnly WeekEnd, DateOnly Today, IReadOnlyList<DateOnly> Days);
 
 public record FindRepairsRequest(int? Week, [Range(1, 120)] double? TimeLimitSeconds, List<RepairStrategy>? Strategies);
 

@@ -100,8 +100,9 @@ Infeasible or timed-out results are stored as `Failed` proposals and can never b
 3. **Manual edit + clash detection:** *Make editable draft* → click an exam → move it onto a sitting
    where that section already has a paper. The panel warns *"A section has two exams at the same
    time (student clash)"* **before** saving.
-4. **Disruptions:** record *Invigilator absence — Engr. Muhammad Nauman — Thursday*, and
-   *Room closure — R-201 — Wednesday*. Note "exams hit".
+4. **Disruptions:** record *Invigilator absence — Engr. Muhammad Nauman — Thursday of the exam week (e.g. 31 Dec)*, and
+   *Room closure — R-201 — Wednesday (e.g. 30 Dec)*. First show that **yesterday's date is rejected**
+   ("The date cannot be in the past") — checked in the browser and again on the server. Note "exams hit".
 5. **Find repairs** (all three strategies). On the comparison table:
    - Minimal perturbation: only the 3 affected exams move
    - Greedy: similar moves, sometimes lower quality or a failure
@@ -121,7 +122,7 @@ Infeasible or timed-out results are stored as `Failed` proposals and can never b
 - SOLID: single-responsibility services, `ISchedulingEngine` abstraction (open/closed, dependency inversion)
 - Defensive programming: server-side validation, `AppException` → RFC 7807 problem responses
 - Security: PBKDF2 password hashing with salt, JWT, role-based `[Authorize]`, audit trail
-- Testing: 14 xUnit tests (unit + in-memory API integration with `WebApplicationFactory`)
+- Testing: 17 xUnit tests (unit + in-memory API integration with `WebApplicationFactory`)
 - Configuration: SQLite for development, SQL Server in Docker, selected by `Database:Provider`
 - Docker Compose for reproducible deployment
 
@@ -136,6 +137,8 @@ example "a section needs 7 exams but the exam week has only 6 sittings" or "Lab 
 
 **How do you guarantee the solver output is correct?** `ScheduleValidator` re-checks every result
 independently. Publishing is blocked if it finds any hard conflict.
+
+**Where are dates validated?** The exam week has real dates (next Monday–Saturday, from `ExamCalendar`). A disruption date must not be in the past, not a Sunday, and inside the exam week. The browser checks it for convenience; the server (`DisruptionsController` + `ExamCalendar.Resolve`) checks it again, because the browser can be bypassed.
 
 **What is a locked or completed exam?** Locked: an admin pinned it, so the solver may not move
 it. Completed: it has already been sat, so later disruptions do not apply to it.

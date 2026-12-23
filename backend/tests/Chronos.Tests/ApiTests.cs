@@ -87,4 +87,24 @@ public class ApiTests(ChronosApiFactory factory) : IClassFixture<ChronosApiFacto
         Assert.Equal(0, dash.GetProperty("hardConflicts").GetInt32());
         Assert.NotEqual(published.GetProperty("summary").GetProperty("id").GetInt32(), dash.GetProperty("published").GetProperty("id").GetInt32());
     }
+
+    [Fact]
+    public async Task Disruption_with_a_past_date_is_rejected_and_a_valid_date_is_accepted()
+    {
+        var admin = await LoginAsync("admin");
+        var cal = await admin.GetFromJsonAsync<JsonElement>("/api/calendar");
+        var today = DateOnly.Parse(cal.GetProperty("today").GetString()!);
+        var weekStart = DateOnly.Parse(cal.GetProperty("weekStart").GetString()!);
+        var faculty = (await admin.GetFromJsonAsync<JsonElement>("/api/faculty"))[0].GetProperty("id").GetInt32();
+
+        var past = await admin.PostAsJsonAsync("/api/disruptions", new { type = "FacultyAbsence", facultyId = faculty, date = today.AddDays(-1).ToString("yyyy-MM-dd"), reason = "Past date" });
+        Assert.Equal(HttpStatusCode.BadRequest, past.StatusCode);
+        Assert.Contains("past", await past.Content.ReadAsStringAsync());
+
+        var ok = await admin.PostAsJsonAsync("/api/disruptions", new { type = "FacultyAbsence", facultyId = faculty, date = weekStart.AddDays(2).ToString("yyyy-MM-dd"), reason = "Valid date" });
+        ok.EnsureSuccessStatusCode();
+        var created = await ok.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal(2, created.GetProperty("day").GetInt32()); // Wednesday of the exam week
+        await admin.DeleteAsync($"/api/disruptions/{created.GetProperty("id").GetInt32()}");
+    }
 }
