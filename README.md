@@ -2,9 +2,11 @@
 
 SEN-311 Software Construction · BSE 5(B) · Bahria University Karachi Campus
 
-Chronos generates conflict-free university timetables with constraint programming (Google OR-Tools
-CP-SAT) and **repairs** a published timetable after a disruption (faculty absence, room closure,
-blocked slot) while moving as few classes as possible — the *Minimal Perturbation Problem*.
+Chronos generates clash-free university **examination timetables** with constraint programming (Google
+OR-Tools CP-SAT): no section sits two papers at once, at most one paper per day where possible,
+practicals in labs, room capacity and invigilator availability respected. It **repairs** a published exam
+timetable after a disruption (invigilator absence, room closure, blocked sitting) while moving as few
+exams as possible — the *Minimal Perturbation Problem*.
 Administrators compare alternative repairs and approve one before it is published.
 
 ## Run it locally (no Docker, no SQL Server needed)
@@ -12,7 +14,7 @@ Administrators compare alternative repairs and approve one before it is publishe
 Requirements: .NET 10 SDK, Node.js 20+.
 
 ```bash
-# 1. API (uses a local SQLite file; seeds a sample department and publishes a first timetable, ~10 s)
+# 1. API (uses a local SQLite file; seeds a sample department and publishes a first exam timetable, ~10 s)
 cd backend/src/Chronos.Api
 dotnet run --urls http://localhost:5080
 
@@ -28,8 +30,8 @@ Demo accounts — password **`Chronos@123`**:
 |---|---|---|
 | `admin` | Admin | everything, including approving repairs and rollback |
 | `coordinator` | Coordinator | manage resources, timetables, disruptions; review/reject repairs |
-| `nauman` | Faculty | view own published timetable and notifications |
-| `student` | Student (BSE-5B) | view section timetable and notifications |
+| `nauman` | Faculty | view own exams and notifications |
+| `student` | Student (BSE-5B) | view section exam timetable and notifications |
 
 ## Run with Docker Compose (SQL Server)
 
@@ -72,9 +74,9 @@ docker-compose.yml
 | Requirement | Where |
 |---|---|
 | Manage courses, faculty, sections, rooms, time slots | Academic Resources page · `ResourceControllers.cs` |
-| Generate timetables with hard constraints and weighted preferences | Timetable → Generate · `CpSatSchedulingEngine.cs` |
+| Generate exam timetables with hard constraints and weighted preferences | Exam Timetable → Generate · `CpSatSchedulingEngine.cs` |
 | Detect room, faculty and student conflicts, including manual edits | Conflicts panel, move dry-run · `ScheduleValidator.cs` |
-| Record disruptions, preserve locked or completed sessions | Disruptions page, lock/completed flags · `FixedPlacement` |
+| Record disruptions, preserve locked or completed exams | Disruptions page, lock/completed flags · `FixedPlacement` |
 | Recommend feasible repairs and compare their impact | Repair Proposals page · `RepairService.cs` |
 | Report infeasibility or timeouts without publishing invalid schedules | `InfeasibilityDiagnostics`, `PublishAsync` validation gate |
 | Approve changes, timetable versions, rollback | Versions & Publishing page · `TimetableService.cs` |
