@@ -1,5 +1,7 @@
 # Chronos — Presentation Guide
 
+> Step-by-step test cases with expected results: see `DEMO-TEST-WORKFLOW.md` (and Chronos-Demo-Test-Workflow.pdf).
+
 A plain-language explanation of how Chronos works, a demo script, and likely viva questions.
 
 ---
@@ -92,18 +94,18 @@ Infeasible or timed-out results are stored as `Failed` proposals and can never b
 
 ## 5. Demo script (about 7 minutes)
 
-1. **Login as `admin`.** Dashboard: 40 scheduled exams, 0 conflicts, published v1.
+1. **Run RESET-DEMO.bat, then login as `admin`.** Dashboard: 40 scheduled exams, 0 conflicts, published v1.
 2. **Exam Timetable → By section → BSE-5B.** Point out: 5 papers, **one per day**, the practical
-   (SEL-311) in a lab. Switch to *By invigilator* and *By room*.
+   (SEL-311, Thursday) in LAB-1. Switch to *By invigilator* and *By room*.
 3. **Manual edit + clash detection:** *Make editable draft* → click an exam → move it onto a sitting
    where that section already has a paper. The panel warns *"A section has two exams at the same
    time (student clash)"* **before** saving.
-4. **Disruptions:** record *Invigilator absence — Engr. Muhammad Nauman —* the day of his exam, and
-   *Room closure — R-201 — Thursday*. Note "exams hit".
+4. **Disruptions:** record *Invigilator absence — Engr. Muhammad Nauman — Thursday*, and
+   *Room closure — R-201 — Wednesday*. Note "exams hit".
 5. **Find repairs** (all three strategies). On the comparison table:
-   - Minimal perturbation: only the affected exams move (about 2)
+   - Minimal perturbation: only the 3 affected exams move
    - Greedy: similar moves, sometimes lower quality or a failure
-   - Full regeneration: about 37 of 40 exams move
+   - Full regeneration: all 40 exams move
 6. Open the MPP proposal: the *From → To* list and the grid with moved exams in amber.
    **Approve & publish.**
 7. **Login as `nauman`** (invigilator) → Notifications shows "your exam schedule changed".

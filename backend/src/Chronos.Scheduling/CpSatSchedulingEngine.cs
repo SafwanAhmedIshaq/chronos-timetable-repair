@@ -124,7 +124,7 @@ public sealed class CpSatSchedulingEngine : ISchedulingEngine
 
         var solver = new CpSolver
         {
-            StringParameters = $"max_time_in_seconds:{options.TimeLimitSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} num_workers:{options.Workers} cp_model_presolve:false"
+            StringParameters = $"max_time_in_seconds:{options.TimeLimitSeconds.ToString(System.Globalization.CultureInfo.InvariantCulture)} num_workers:{options.Workers} random_seed:1 cp_model_presolve:false"
         };
         var status = solver.Solve(model);
         watch.Stop();

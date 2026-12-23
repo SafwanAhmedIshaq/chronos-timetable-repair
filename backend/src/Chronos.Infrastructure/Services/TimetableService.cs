@@ -27,10 +27,10 @@ public class TimetableService(
     public Task<List<Timetable>> ListAsync() =>
         db.Timetables.AsNoTracking().OrderByDescending(t => t.VersionNumber).ToListAsync();
 
-    public async Task<GenerateResult> GenerateAsync(string? name, double timeLimitSeconds)
+    public async Task<GenerateResult> GenerateAsync(string? name, double timeLimitSeconds, int? workers = null)
     {
         var problem = await builder.BuildAsync();
-        var result = cpSat.Solve(problem, new SolveOptions { TimeLimitSeconds = timeLimitSeconds });
+        var result = cpSat.Solve(problem, workers is int w ? new SolveOptions { TimeLimitSeconds = timeLimitSeconds, Workers = w } : new SolveOptions { TimeLimitSeconds = timeLimitSeconds });
         if (!result.IsUsable)
         {
             audit.Record("GenerateFailed", nameof(Timetable), null, string.Join(" ", result.Messages));
