@@ -30,7 +30,7 @@ import { TimetableGridComponent } from '../shared/timetable-grid';
         <h2>Comparison</h2>
         <div class="table-wrap">
           <table>
-            <tr><th>Strategy</th><th>Result</th><th>Time changes</th><th>Room changes</th><th>Sessions moved</th><th>Quality penalty</th><th>Solve time</th><th>Status</th><th></th></tr>
+            <tr><th>Strategy</th><th>Result</th><th>Time changes</th><th>Room changes</th><th>Exams moved</th><th>Quality penalty</th><th>Solve time</th><th>Status</th><th></th></tr>
             @for (p of b.proposals; track p.id) {
               <tr class="clickable" [class.selected]="selected()?.id === p.id" [class.best]="p.id === bestId()" (click)="select(p)">
                 <td><b>{{ label(p) }}</b>@if (p.id === bestId()) { <div class="small" style="color:var(--success)">★ Least disruptive feasible repair</div> }</td>
@@ -62,7 +62,7 @@ import { TimetableGridComponent } from '../shared/timetable-grid';
             <div class="grid grid-2">
               <div class="table-wrap">
                 <table>
-                  <tr><th>Session</th><th>From</th><th>To</th></tr>
+                  <tr><th>Exam</th><th>From</th><th>To</th></tr>
                   @for (c of changes(); track c.sessionKey) {
                     <tr>
                       <td><b>{{ c.label }}</b></td>
@@ -74,14 +74,14 @@ import { TimetableGridComponent } from '../shared/timetable-grid';
                 </table>
               </div>
               <div>
-                <p class="small muted">Proposed timetable, all sections. Moved sessions are outlined in amber.</p>
+                <p class="small muted">Proposed exam timetable, all sections. Moved exams are outlined in amber.</p>
                 @if (proposed().length) {
                   <app-timetable-grid [sessions]="movedOnly() ? movedSessions() : proposed()" [slots]="slots()" [changedKeys]="changedKeys()" />
-                  <label class="row small" style="margin-top:6px;font-weight:normal"><input type="checkbox" class="inline" [checked]="movedOnly()" (change)="movedOnly.set(!movedOnly())"> Show moved sessions only</label>
+                  <label class="row small" style="margin-top:6px;font-weight:normal"><input type="checkbox" class="inline" [checked]="movedOnly()" (change)="movedOnly.set(!movedOnly())"> Show moved exams only</label>
                 }
               </div>
             </div>
-          } @else if (p.feasible) { <p>No sessions need to move.</p> }
+          } @else if (p.feasible) { <p>No exams need to move.</p> }
           @if (p.proposedTimetableId) { <a class="btn btn-sm" [routerLink]="['/timetable', p.proposedTimetableId]" style="margin-top:12px">Open full draft →</a> }
         </div>
       }

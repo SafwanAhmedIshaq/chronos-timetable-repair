@@ -14,7 +14,7 @@ public static class QualityEvaluator
             .Select(s => (Session: s, Slot: slots[assignment[s.Key].SlotId]))
             .ToList();
 
-        var repeats = placed.GroupBy(x => (x.Session.OfferingId, x.Slot.Day)).Sum(g => Math.Max(0, g.Count() - 1));
+        var repeats = placed.GroupBy(x => (x.Session.SectionId, x.Slot.Day)).Sum(g => Math.Max(0, g.Count() - 1));
         var overload = placed.GroupBy(x => (x.Session.FacultyId, x.Slot.Day))
             .Sum(g => Math.Max(0, g.Count() - problem.FacultyMaxPerDay.GetValueOrDefault(g.Key.FacultyId, int.MaxValue)));
         var late = placed.Count(x => x.Slot.Period == problem.LastPeriodOf(x.Slot.Day));

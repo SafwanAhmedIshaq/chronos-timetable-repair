@@ -1,4 +1,4 @@
-# Chronos — Academic Scheduling & Timetable Repair
+# Chronos — Examination Scheduling & Timetable Repair
 
 SEN-311 Software Construction · BSE 5(B) · Bahria University Karachi Campus
 

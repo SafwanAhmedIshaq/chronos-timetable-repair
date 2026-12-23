@@ -12,7 +12,7 @@ import { Change, TimetableSummary } from '../core/models';
   imports: [DatePipe, RouterLink],
   template: `
     <div class="page-head">
-      <div><h1>Versions & publishing</h1><p>Every generated, edited, repaired or restored timetable is kept as a version.</p></div>
+      <div><h1>Versions & publishing</h1><p>Every generated, edited, repaired or restored exam timetable is kept as a version.</p></div>
     </div>
     <div class="card">
       <div class="table-wrap">
@@ -47,7 +47,7 @@ import { Change, TimetableSummary } from '../core/models';
       <div class="card">
         <h2>Differences between v{{ ver(compare()[0]) }} and v{{ ver(compare()[1]) }}: {{ diff().length }} session(s)</h2>
         <table>
-          <tr><th>Session</th><th>v{{ ver(compare()[0]) }}</th><th>v{{ ver(compare()[1]) }}</th></tr>
+          <tr><th>Exam</th><th>v{{ ver(compare()[0]) }}</th><th>v{{ ver(compare()[1]) }}</th></tr>
           @for (c of diff(); track c.sessionKey) {
             <tr><td><b>{{ c.label }}</b></td><td class="small">{{ c.fromSlot }} · {{ c.fromRoom }}</td>
                 <td class="small">{{ c.toSlot }} · {{ c.toRoom }}</td></tr>

@@ -20,7 +20,7 @@ type View = 'section' | 'faculty' | 'room' | 'all';
   template: `
     <div class="page-head">
       <div>
-        <h1>Timetable</h1>
+        <h1>Exam Timetable</h1>
         @if (t(); as t) {
           <p>v{{ t.summary.versionNumber }} · {{ t.summary.name }} · <span class="pill" [class]="'pill pill-' + t.summary.status">{{ t.summary.status }}</span>
              · quality penalty {{ t.summary.qualityPenalty }}</p>
@@ -41,7 +41,7 @@ type View = 'section' | 'faculty' | 'room' | 'all';
 
     @if (showGenerate()) {
       <div class="card" style="margin-bottom:16px">
-        <h2>Generate a timetable with CP-SAT</h2>
+        <h2>Generate an exam timetable with CP-SAT</h2>
         <p class="muted">Uses all resources, faculty availability and preferences, and active disruptions. The result is saved as a draft for review.</p>
         <div class="form-grid">
           <div><label>Name</label><input [(ngModel)]="genName" placeholder="e.g. Spring 2027 draft"></div>
@@ -79,9 +79,9 @@ type View = 'section' | 'faculty' | 'room' | 'all';
             <div class="card" style="margin-top:16px">
               <h3>Schedule quality (lower is better): {{ q.total }}</h3>
               <div class="row small muted">
-                <span>Same-day repeats: <b>{{ q.sameDayRepeats }}</b></span>
-                <span>Faculty overload: <b>{{ q.facultyOverload }}</b></span>
-                <span>Last-period classes: <b>{{ q.latePeriodSessions }}</b></span>
+                <span>Same-day exams (per section): <b>{{ q.sameDayRepeats }}</b></span>
+                <span>Invigilator overload: <b>{{ q.facultyOverload }}</b></span>
+                <span>Last-sitting exams: <b>{{ q.latePeriodSessions }}</b></span>
                 <span>Preference score: <b>{{ q.preferenceScore }}</b></span>
               </div>
             </div>
@@ -92,11 +92,11 @@ type View = 'section' | 'faculty' | 'room' | 'all';
           @if (selected(); as s) {
             <div class="card">
               <h2>{{ s.courseCode }} · {{ s.sectionCode }}</h2>
-              <p class="muted small">{{ s.courseTitle }}<br>{{ s.facultyName }}<br>Meeting #{{ s.sessionIndex + 1 }} · needs a {{ s.roomType }} room</p>
+              <p class="muted small">{{ s.courseTitle }}<br>{{ s.facultyName }}<br>{{ s.roomType === 'Lab' ? 'Practical exam' : 'Written exam' }} · needs a {{ s.roomType }} room</p>
               <p class="small">Now: <b>{{ slotText(s.slotId) }}</b> in <b>{{ s.roomCode }}</b></p>
               @if (isDraft()) {
                 @if (s.isLocked || s.isCompleted) {
-                  <div class="alert alert-info small">Locked/completed sessions cannot be moved.</div>
+                  <div class="alert alert-info small">Locked/completed exams cannot be moved.</div>
                 } @else {
                   <div class="field"><label>Move to slot</label>
                     <select [(ngModel)]="moveSlot" (ngModelChange)="check()">@for (x of slots(); track x.id) { <option [ngValue]="x.id">{{ slotText(x.id) }}</option> }</select></div>
@@ -155,7 +155,7 @@ export class TimetablePage implements OnInit {
   protected moveRoom = 0;
 
   protected readonly views: { id: View; label: string }[] = [
-    { id: 'section', label: 'By section' }, { id: 'faculty', label: 'By faculty' }, { id: 'room', label: 'By room' }, { id: 'all', label: 'Whole department' }
+    { id: 'section', label: 'By section' }, { id: 'faculty', label: 'By invigilator' }, { id: 'room', label: 'By room' }, { id: 'all', label: 'Whole department' }
   ];
 
   protected readonly hard = computed(() => this.t()?.conflicts.filter(c => c.severity === 'Hard') ?? []);
@@ -193,7 +193,7 @@ export class TimetablePage implements OnInit {
         this.slots.set(slots); this.rooms.set(rooms); this.sections.set(sections); this.faculty.set(faculty); this.versions.set(versions);
         this.filterId.set(sections[0]?.id ?? null);
         const wanted = this.id() ? +this.id()! : (versions.find(v => v.status === 'Published') ?? versions[0])?.id;
-        if (wanted) this.load(wanted); else this.error.set('No timetable exists yet. Use "Generate new…".');
+        if (wanted) this.load(wanted); else this.error.set('No exam timetable exists yet. Use "Generate new…".');
       },
       error: e => this.error.set(errorMessage(e))
     });
@@ -250,7 +250,7 @@ export class TimetablePage implements OnInit {
       next: c => {
         this.busy.set(false);
         const hard = c.filter(x => x.severity === 'Hard').length;
-        hard ? this.toast.error(`Saved, but the draft has ${hard} hard conflict(s). It cannot be published until they are fixed.`) : this.toast.success('Session moved.');
+        hard ? this.toast.error(`Saved, but the draft has ${hard} hard conflict(s). It cannot be published until they are fixed.`) : this.toast.success('Exam moved.');
         this.load(t.summary.id);
       },
       error: e => { this.busy.set(false); this.toast.error(errorMessage(e)); }
@@ -260,7 +260,7 @@ export class TimetablePage implements OnInit {
   flag(s: Session, flags: { isLocked?: boolean; isCompleted?: boolean }) {
     const t = this.t()!;
     this.api.setFlags(t.summary.id, s.id, flags).subscribe({
-      next: () => { this.toast.success('Session updated.'); this.load(t.summary.id); },
+      next: () => { this.toast.success('Exam updated.'); this.load(t.summary.id); },
       error: e => this.toast.error(errorMessage(e))
     });
   }
@@ -293,7 +293,7 @@ export class TimetablePage implements OnInit {
 
   publish() {
     const t = this.t()!;
-    if (!confirm(`Publish v${t.summary.versionNumber}? It replaces the current official timetable and notifies affected faculty and students.`)) return;
+    if (!confirm(`Publish v${t.summary.versionNumber}? It replaces the current official exam timetable and notifies affected invigilators and students.`)) return;
     this.busy.set(true);
     this.api.publish(t.summary.id).subscribe({
       next: () => { this.busy.set(false); this.toast.success(`v${t.summary.versionNumber} is now published.`); this.refreshVersions(t.summary.id); },

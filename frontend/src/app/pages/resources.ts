@@ -14,7 +14,7 @@ interface ResourceDef { id: string; label: string; endpoint: string; fields: Fie
   selector: 'app-resources',
   imports: [FormsModule],
   template: `
-    <div class="page-head"><div><h1>Academic resources</h1><p>Courses, faculty, sections, rooms, time slots and who teaches what.</p></div></div>
+    <div class="page-head"><div><h1>Academic resources</h1><p>Courses, faculty (invigilators), sections, exam rooms, sittings and who teaches what.</p></div></div>
     <div class="tabs">
       @for (d of defs; track d.id) { <button class="tab" [class.active]="active().id === d.id" (click)="switchTo(d)">{{ d.label }} <span class="muted small">({{ rows(d.id).length }})</span></button> }
     </div>
@@ -95,10 +95,10 @@ export class ResourcesPage implements OnInit {
         { key: 'courseId', label: 'Course', type: 'select', options: this.opts('courses', c => `${c.code} ${c.title}`) },
         { key: 'sectionId', label: 'Section', type: 'select', options: this.opts('sections', s => s.code) },
         { key: 'facultyId', label: 'Faculty', type: 'select', options: this.opts('faculty', f => f.name) },
-        { key: 'sessionsPerWeek', label: 'Sessions per week', type: 'number' }],
+        { key: 'sessionsPerWeek', label: 'Exam papers', type: 'number' }],
       columns: [
         { label: 'Section', value: o => o.section?.code }, { label: 'Course', value: o => `${o.course?.code} ${o.course?.title}` },
-        { label: 'Faculty', value: o => o.faculty?.name }, { label: '/week', value: o => o.sessionsPerWeek }],
+        { label: 'Faculty', value: o => o.faculty?.name }, { label: 'Papers', value: o => o.sessionsPerWeek }],
       blank: () => ({ sessionsPerWeek: 2 }) },
     { id: 'courses', label: 'Courses', endpoint: 'courses',
       fields: [{ key: 'code', label: 'Code', type: 'text' }, { key: 'title', label: 'Title', type: 'text' },
@@ -106,7 +106,7 @@ export class ResourcesPage implements OnInit {
       columns: [{ label: 'Code', value: c => c.code }, { label: 'Title', value: c => c.title }, { label: 'CH', value: c => c.creditHours }, { label: 'Room', value: c => c.requiredRoomType }],
       blank: () => ({ creditHours: 3, requiredRoomType: 'Lecture' }) },
     { id: 'faculty', label: 'Faculty', endpoint: 'faculty',
-      fields: [{ key: 'name', label: 'Name', type: 'text' }, { key: 'email', label: 'Email', type: 'text' }, { key: 'maxSessionsPerDay', label: 'Max sessions per day', type: 'number' }],
+      fields: [{ key: 'name', label: 'Name', type: 'text' }, { key: 'email', label: 'Email', type: 'text' }, { key: 'maxSessionsPerDay', label: 'Max invigilations per day', type: 'number' }],
       columns: [{ label: 'Name', value: f => f.name }, { label: 'Email', value: f => f.email }, { label: 'Max/day', value: f => f.maxSessionsPerDay },
         { label: 'Unavailable', value: f => `${f.unavailability?.length ?? 0} slot(s)` }],
       blank: () => ({ maxSessionsPerDay: 3 }) },
@@ -122,9 +122,9 @@ export class ResourcesPage implements OnInit {
       blank: () => ({ capacity: 40, type: 'Lecture' }) },
     { id: 'timeslots', label: 'Time slots', endpoint: 'timeslots',
       fields: [{ key: 'day', label: 'Day', type: 'select', options: () => [0, 1, 2, 3, 4, 5].map(d => ({ value: d, label: DAYS[d] })) },
-        { key: 'period', label: 'Period', type: 'number' }, { key: 'start', label: 'Start', type: 'time' }, { key: 'end', label: 'End', type: 'time' }],
-      columns: [{ label: 'Day', value: s => DAYS[s.day] }, { label: 'Period', value: s => s.period }, { label: 'Time', value: s => `${s.start.slice(0, 5)}–${s.end.slice(0, 5)}` }],
-      blank: () => ({ day: 0, period: 1, start: '08:30', end: '09:50' }) },
+        { key: 'period', label: 'Sitting', type: 'number' }, { key: 'start', label: 'Start', type: 'time' }, { key: 'end', label: 'End', type: 'time' }],
+      columns: [{ label: 'Day', value: s => DAYS[s.day] }, { label: 'Sitting', value: s => s.period }, { label: 'Time', value: s => `${s.start.slice(0, 5)}–${s.end.slice(0, 5)}` }],
+      blank: () => ({ day: 0, period: 1, start: '09:00', end: '11:00' }) },
   ];
   protected readonly active = signal<ResourceDef>(this.defs[0]);
 

@@ -7,7 +7,7 @@ import { Notification } from '../core/models';
   selector: 'app-notifications',
   imports: [DatePipe],
   template: `
-    <div class="page-head"><div><h1>Notifications</h1><p>Publication notices and changes that affect your classes.</p></div></div>
+    <div class="page-head"><div><h1>Notifications</h1><p>Publication notices and changes that affect your exams.</p></div></div>
     <div class="card">
       @for (n of items(); track n.id) {
         <div style="padding:12px 0;border-bottom:1px solid var(--border);display:flex;gap:12px">

@@ -18,7 +18,7 @@ const ALL: Role[] = ['Admin', 'Coordinator', 'Faculty', 'Student'];
       <aside class="sidebar">
         <div class="brand">
           <div class="brand-mark">C</div>
-          <div><div class="brand-name">Chronos</div><div class="brand-sub">Scheduling & Repair</div></div>
+          <div><div class="brand-name">Chronos</div><div class="brand-sub">Exam Scheduling</div></div>
         </div>
         <nav>
           @for (group of groups(); track group.title) {
@@ -49,11 +49,11 @@ export class ShellComponent implements OnInit {
   private readonly nav: { title: string; items: NavItem[] }[] = [
     { title: 'Overview', items: [
       { path: '/dashboard', label: 'Dashboard', icon: '◧', roles: ALL },
-      { path: '/my-timetable', label: 'My Timetable', icon: '▦', roles: ALL },
+      { path: '/my-timetable', label: 'My Exams', icon: '▦', roles: ALL },
       { path: '/notifications', label: 'Notifications', icon: '✉', roles: ALL },
     ]},
     { title: 'Scheduling', items: [
-      { path: '/timetable', label: 'Timetable', icon: '▤', roles: STAFF },
+      { path: '/timetable', label: 'Exam Timetable', icon: '▤', roles: STAFF },
       { path: '/versions', label: 'Versions & Publishing', icon: '⎇', roles: STAFF },
       { path: '/resources', label: 'Academic Resources', icon: '☰', roles: STAFF },
     ]},

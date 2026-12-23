@@ -9,10 +9,10 @@ import { DAYS, Session, TimeSlot, sessionKey } from '../core/models';
   selector: 'app-timetable-grid',
   template: `
     <div class="tt" [style.--days]="days().length">
-      <div class="tt-head">Period</div>
+      <div class="tt-head">Sitting</div>
       @for (d of days(); track d) { <div class="tt-head">{{ dayNames[d] }}</div> }
       @for (p of periods(); track p.period) {
-        <div class="tt-time"><b>P{{ p.period }}</b>{{ p.start }}–{{ p.end }}</div>
+        <div class="tt-time"><b>Sitting {{ p.period }}</b>{{ p.start }}–{{ p.end }}</div>
         @for (d of days(); track d) {
           <div class="tt-cell">
             @for (s of cell(d, p.period); track s.id) {

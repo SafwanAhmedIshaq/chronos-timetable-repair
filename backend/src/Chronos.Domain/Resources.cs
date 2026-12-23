@@ -28,7 +28,7 @@ public class TimeSlot
     public TimeOnly End { get; set; }
 
     public static readonly string[] DayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
-    public string Label => $"{DayNames[Day][..3]} P{Period} ({Start:HH\\:mm}-{End:HH\\:mm})";
+    public string Label => $"{DayNames[Day][..3]} S{Period} ({Start:HH\\:mm}-{End:HH\\:mm})";
 }
 
 public class Faculty
@@ -88,5 +88,5 @@ public class CourseOffering
     public Section? Section { get; set; }
     public int FacultyId { get; set; }
     public Faculty? Faculty { get; set; }
-    public int SessionsPerWeek { get; set; } = 2;
+    public int SessionsPerWeek { get; set; } = 1;
 }

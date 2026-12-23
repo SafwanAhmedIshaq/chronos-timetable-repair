@@ -6,7 +6,7 @@ public sealed record SlotInfo(int Id, int Day, int Period);
 
 public sealed record RoomInfo(int Id, string Code, int Capacity, RoomType Type);
 
-/// <summary>One weekly meeting that needs a slot and a room. <see cref="Key"/> is "offeringId:index".</summary>
+/// <summary>One exam paper (course + section) that needs a sitting and a room. <see cref="Key"/> is "offeringId:index".</summary>
 public sealed record SessionRequest(
     int OfferingId,
     int SessionIndex,
@@ -35,11 +35,11 @@ public sealed class ScheduleWeights
     public int TimeChange { get; set; } = 10;
     /// <summary>Penalty per session whose room differs from the baseline (repair only).</summary>
     public int RoomChange { get; set; } = 4;
-    /// <summary>Penalty per extra meeting of the same offering on one day.</summary>
-    public int SameDayRepeat { get; set; } = 8;
-    /// <summary>Penalty per session above a faculty member's daily limit.</summary>
+    /// <summary>Penalty per extra exam a section sits on the same day.</summary>
+    public int SameDayRepeat { get; set; } = 20;
+    /// <summary>Penalty per exam above an invigilator's daily limit.</summary>
     public int FacultyOverload { get; set; } = 5;
-    /// <summary>Penalty per session placed in the last period of a day.</summary>
+    /// <summary>Penalty per exam placed in the last sitting of a day.</summary>
     public int LatePeriod { get; set; } = 1;
     /// <summary>Multiplier for faculty slot preferences (avoid = penalty, prefer = bonus).</summary>
     public int Preference { get; set; } = 1;

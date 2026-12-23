@@ -5,8 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace Chronos.Infrastructure.Data;
 
 /// <summary>
-/// Synthetic data for one Software Engineering department: 8 sections over four semesters,
-/// 20 courses, 14 faculty members, 11 rooms and a 5-day, 6-period week.
+/// Synthetic final-exam data for one Software Engineering department: 8 sections over four
+/// semesters, 20 courses (one paper each per section = 40 exams), 14 faculty invigilators,
+/// 11 exam rooms and a 6-day exam week with three sittings a day.
 /// </summary>
 public static class DataSeeder
 {
@@ -16,14 +17,13 @@ public static class DataSeeder
     {
         if (await db.Rooms.AnyAsync()) return;
 
-        // Time slots: Monday–Friday, six 80-minute periods.
+        // Exam sittings: Monday–Saturday, three 2-hour papers a day.
         var periods = new (TimeOnly Start, TimeOnly End)[]
         {
-            (new(8, 30), new(9, 50)), (new(10, 0), new(11, 20)), (new(11, 30), new(12, 50)),
-            (new(13, 30), new(14, 50)), (new(15, 0), new(16, 20)), (new(16, 30), new(17, 50))
+            (new(9, 0), new(11, 0)), (new(12, 0), new(14, 0)), (new(15, 0), new(17, 0))
         };
         var slots = new List<TimeSlot>();
-        for (var day = 0; day < 5; day++)
+        for (var day = 0; day < 6; day++)
             for (var p = 0; p < periods.Length; p++)
                 slots.Add(new TimeSlot { Day = day, Period = p + 1, Start = periods[p].Start, End = periods[p].End });
         db.TimeSlots.AddRange(slots);
@@ -71,27 +71,27 @@ public static class DataSeeder
         };
         db.Courses.AddRange(courses.Values.SelectMany(c => c));
 
-        Faculty F(string name, string email, int max = 3) => new() { Name = name, Email = email, MaxSessionsPerDay = max };
+        Faculty F(string name, string email, int max = 2) => new() { Name = name, Email = email, MaxSessionsPerDay = max };
         var faculty = new List<Faculty>
         {
             F("Dr. Hina Kamal", "hina.kamal@chronos.edu"),               // 0
-            F("Engr. Muhammad Nauman", "m.nauman@chronos.edu", 4),       // 1
+            F("Engr. Muhammad Nauman", "m.nauman@chronos.edu", 3),       // 1
             F("Dr. Ayesha Siddiqui", "ayesha.siddiqui@chronos.edu"),    // 2
             F("Dr. Kamran Ahmed", "kamran.ahmed@chronos.edu"),          // 3
             F("Ms. Sana Tariq", "sana.tariq@chronos.edu"),              // 4
-            F("Mr. Bilal Hussain", "bilal.hussain@chronos.edu", 4),      // 5
+            F("Mr. Bilal Hussain", "bilal.hussain@chronos.edu", 3),      // 5
             F("Dr. Farah Naz", "farah.naz@chronos.edu"),                // 6
             F("Mr. Imran Qureshi", "imran.qureshi@chronos.edu"),        // 7
             F("Ms. Hina Javed", "hina.javed@chronos.edu"),              // 8
             F("Dr. Asad Raza", "asad.raza@chronos.edu"),                // 9
-            F("Mr. Zeeshan Ali", "zeeshan.ali@chronos.edu", 4),          // 10
+            F("Mr. Zeeshan Ali", "zeeshan.ali@chronos.edu", 3),          // 10
             F("Ms. Mahnoor Khan", "mahnoor.khan@chronos.edu"),          // 11
             F("Dr. Tariq Mehmood", "tariq.mehmood@chronos.edu"),        // 12
             F("Ms. Rabia Shah", "rabia.shah@chronos.edu"),              // 13
         };
         db.Faculty.AddRange(faculty);
 
-        // Offerings: (semester, course index) -> faculty per section (A, B).
+        // Exam papers: (semester, course index) -> invigilating teacher per section (A, B). One paper each; lab courses sit a practical in a lab.
         var plan = new (int Sem, int Course, int FacA, int FacB, int Sessions)[]
         {
             (1, 0, 5, 5, 2), (1, 1, 10, 10, 1), (1, 2, 6, 6, 2), (1, 3, 13, 13, 2), (1, 4, 4, 11, 2),
@@ -102,23 +102,23 @@ public static class DataSeeder
         foreach (var p in plan)
         {
             var secs = sections.Where(s => s.Semester == p.Sem).OrderBy(s => s.Code).ToList();
-            db.Offerings.Add(new CourseOffering { Course = courses[p.Sem][p.Course], Section = secs[0], Faculty = faculty[p.FacA], SessionsPerWeek = p.Sessions });
-            db.Offerings.Add(new CourseOffering { Course = courses[p.Sem][p.Course], Section = secs[1], Faculty = faculty[p.FacB], SessionsPerWeek = p.Sessions });
+            db.Offerings.Add(new CourseOffering { Course = courses[p.Sem][p.Course], Section = secs[0], Faculty = faculty[p.FacA], SessionsPerWeek = 1 });
+            db.Offerings.Add(new CourseOffering { Course = courses[p.Sem][p.Course], Section = secs[1], Faculty = faculty[p.FacB], SessionsPerWeek = 1 });
         }
 
         await db.SaveChangesAsync();
 
         TimeSlot S(int day, int period) => slots.Single(s => s.Day == day && s.Period == period);
-        // Hard availability: Dr. Kamran Ahmed is off on Fridays; Dr. Asad Raza has no early Monday class.
-        foreach (var p in Enumerable.Range(1, 6))
+        // Hard availability: Dr. Kamran Ahmed cannot invigilate on Friday; Dr. Asad Raza is away for Monday morning.
+        foreach (var p in Enumerable.Range(1, 3))
             db.FacultyUnavailability.Add(new FacultyUnavailability { FacultyId = faculty[3].Id, TimeSlotId = S(4, p).Id });
         db.FacultyUnavailability.Add(new FacultyUnavailability { FacultyId = faculty[9].Id, TimeSlotId = S(0, 1).Id });
-        // Soft preferences: avoid late afternoons, prefer mornings.
-        foreach (var d in Enumerable.Range(0, 5))
+        // Soft preferences: avoid the afternoon sitting, prefer mornings.
+        foreach (var d in Enumerable.Range(0, 6))
         {
-            db.FacultyPreferences.Add(new FacultyPreference { FacultyId = faculty[0].Id, TimeSlotId = S(d, 6).Id, Weight = -3 });
+            db.FacultyPreferences.Add(new FacultyPreference { FacultyId = faculty[0].Id, TimeSlotId = S(d, 3).Id, Weight = -3 });
             db.FacultyPreferences.Add(new FacultyPreference { FacultyId = faculty[2].Id, TimeSlotId = S(d, 1).Id, Weight = 2 });
-            db.FacultyPreferences.Add(new FacultyPreference { FacultyId = faculty[6].Id, TimeSlotId = S(d, 5).Id, Weight = -2 });
+            db.FacultyPreferences.Add(new FacultyPreference { FacultyId = faculty[6].Id, TimeSlotId = S(d, 3).Id, Weight = -2 });
         }
 
         var hash = PasswordHasher.Hash(DemoPassword);

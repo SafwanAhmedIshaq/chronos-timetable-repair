@@ -21,7 +21,7 @@ public class ProblemBuilder(ChronosDbContext db)
             Rooms = rooms.Select(r => new RoomInfo(r.Id, r.Code, r.Capacity, r.Type)).ToList(),
             Sessions = offerings.SelectMany(o => Enumerable.Range(0, o.SessionsPerWeek).Select(i => new SessionRequest(
                 o.Id, i, o.FacultyId, o.SectionId, o.Section!.StudentCount, o.Course!.RequiredRoomType,
-                $"{o.Course.Code} {o.Section.Code} #{i + 1}"))).ToList(),
+                o.SessionsPerWeek > 1 ? $"{o.Course.Code} {o.Section.Code} #{i + 1}" : $"{o.Course.Code} {o.Section.Code}"))).ToList(),
             FacultyUnavailable = faculty.SelectMany(f => f.Unavailability.Select(u => (f.Id, u.TimeSlotId))).ToHashSet(),
             FacultyPreferences = faculty.SelectMany(f => f.Preferences).ToDictionary(p => (p.FacultyId, p.TimeSlotId), p => p.Weight),
             FacultyMaxPerDay = faculty.ToDictionary(f => f.Id, f => f.MaxSessionsPerDay),

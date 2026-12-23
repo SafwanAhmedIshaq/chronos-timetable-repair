@@ -93,7 +93,7 @@ public class CpSatTests
     }
 
     [Fact]
-    public void Spreads_sessions_of_one_course_over_different_days()
+    public void Gives_each_section_at_most_one_exam_per_day()
     {
         var p = Fixtures.SmallProblem();
         var r = Fixtures.Solve(p);

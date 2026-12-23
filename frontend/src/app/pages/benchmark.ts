@@ -25,7 +25,7 @@ const COLOR: Record<string, string> = { MinimalPerturbation: '#4f46e5', Greedy: 
         <div><label>CP-SAT limit per run (s)</label><input type="number" min="1" max="60" [(ngModel)]="limit"></div>
         <div><button class="btn btn-primary" (click)="run()" [disabled]="busy()">@if (busy()) { <span class="spinner"></span> Running… } @else { Run benchmark }</button></div>
       </div>
-      <p class="small muted" style="margin-top:8px">Each scenario closes a random room and/or makes a random faculty member absent for a day. Estimated time: up to {{ scenarios * limit * 2 }} s.</p>
+      <p class="small muted" style="margin-top:8px">Each scenario closes a random room and/or makes a random invigilator absent for a day. Estimated time: up to {{ scenarios * limit * 2 }} s.</p>
     </div>
 
     @if (report(); as r) {
@@ -34,7 +34,7 @@ const COLOR: Record<string, string> = { MinimalPerturbation: '#4f46e5', Greedy: 
           <div class="card" [style.border-top]="'4px solid ' + color(s.strategy)">
             <div class="stat-label">{{ label(s.strategy) }}</div>
             <div class="stat-value">{{ s.avgSessionsMoved }}</div>
-            <div class="stat-sub">avg. sessions moved</div>
+            <div class="stat-sub">avg. exams moved</div>
             <table class="small" style="margin-top:10px">
               <tr><td>Feasible</td><td><b>{{ s.feasibleRuns }}/{{ s.runs }}</b></td></tr>
               <tr><td>Avg. time changes</td><td>{{ s.avgTimeChanges }}</td></tr>
@@ -47,7 +47,7 @@ const COLOR: Record<string, string> = { MinimalPerturbation: '#4f46e5', Greedy: 
       </div>
 
       <div class="card" style="margin-top:16px">
-        <h2>Sessions moved per scenario</h2>
+        <h2>Exams moved per scenario</h2>
         <div class="legend" style="margin-bottom:10px">
           @for (s of r.summary; track s.strategy) { <span [style.--sw]="color(s.strategy)">{{ label(s.strategy) }}</span> }
         </div>

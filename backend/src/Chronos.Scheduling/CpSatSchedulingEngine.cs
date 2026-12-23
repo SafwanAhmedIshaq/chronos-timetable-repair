@@ -6,13 +6,13 @@ namespace Chronos.Scheduling;
 /// <summary>
 /// Constraint-programming engine on Google OR-Tools CP-SAT.
 ///
-/// Decision variables: x[s,t,r] = 1 when session s is held in slot t and room r. Only combinations
+/// Exam timetabling. Decision variables: x[s,t,r] = 1 when exam s is sat in slot t and room r. Only combinations
 /// that pass the unary checks (capacity, room type, availability, locks) are created, which keeps
 /// the model small.
 ///
-/// Hard constraints: each session placed exactly once; at most one session per room, faculty
-/// member and section in each slot. Soft constraints (objective): repeats of an offering on one
-/// day, faculty daily overload, last-period sessions, faculty slot preferences. In repair mode
+/// Hard constraints: each exam placed exactly once; at most one exam per room, invigilator and
+/// section in each sitting (no student clash). Soft constraints (objective): two exams for one
+/// section on the same day, invigilator daily overload, last-sitting exams, invigilator preferences. In repair mode
 /// the objective also charges for every time change and room change against the baseline:
 /// the Minimal Perturbation Problem.
 /// </summary>
@@ -56,12 +56,12 @@ public sealed class CpSatSchedulingEngine : ISchedulingEngine
 
         var objective = new List<LinearExpr>();
 
-        // Soft: one meeting of an offering per day.
-        foreach (var g in x.GroupBy(kv => (problem.Sessions[kv.Key.S].OfferingId, slotById[kv.Key.T].Day)))
+        // Soft (heavy): a section should sit at most one exam per day.
+        foreach (var g in x.GroupBy(kv => (problem.Sessions[kv.Key.S].SectionId, slotById[kv.Key.T].Day)))
         {
             var count = g.Select(kv => kv.Key.S).Distinct().Count();
             if (count < 2) continue;
-            var excess = model.NewIntVar(0, count, $"rep_{g.Key.OfferingId}_{g.Key.Day}");
+            var excess = model.NewIntVar(0, count, $"rep_{g.Key.SectionId}_{g.Key.Day}");
             model.Add(LinearExpr.Sum(g.Select(kv => kv.Value)) <= 1 + excess);
             objective.Add(excess * w.SameDayRepeat);
         }

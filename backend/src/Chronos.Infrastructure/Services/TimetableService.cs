@@ -46,7 +46,7 @@ public class TimetableService(
         var version = await NextVersionAsync();
         var timetable = new Timetable
         {
-            Name = string.IsNullOrWhiteSpace(name) ? $"Generated timetable v{version}" : name.Trim(),
+            Name = string.IsNullOrWhiteSpace(name) ? $"Generated exam timetable v{version}" : name.Trim(),
             VersionNumber = version,
             Origin = "Generated",
             CreatedBy = user.Username,
@@ -111,7 +111,7 @@ public class TimetableService(
             throw AppException.Conflict("Only draft versions can be edited. Make a draft copy of this version first.");
         var session = timetable.Sessions.FirstOrDefault(s => s.Id == sessionId) ?? throw AppException.NotFound("Session");
         if (session.IsLocked || session.IsCompleted)
-            throw AppException.Conflict("This session is locked or completed. Unlock it before moving it.");
+            throw AppException.Conflict("This exam is locked or completed. Unlock it before moving it.");
         if (!await db.TimeSlots.AnyAsync(s => s.Id == slotId)) throw AppException.NotFound("Time slot");
         if (!await db.Rooms.AnyAsync(r => r.Id == roomId)) throw AppException.NotFound("Room");
 
@@ -166,7 +166,7 @@ public class TimetableService(
 
         notifications.Broadcast("Timetable published", $"Version {timetable.VersionNumber} ({timetable.Name}) is now the official timetable.");
         if (current is not null && notifyAffected)
-            await notifications.NotifyAffectedAsync(current, timetable, $"Timetable v{timetable.VersionNumber}: your classes changed");
+            await notifications.NotifyAffectedAsync(current, timetable, $"Timetable v{timetable.VersionNumber}: your exams changed");
         audit.Record("Publish", nameof(Timetable), timetable.Id, $"v{timetable.VersionNumber} published" + (current is null ? "." : $", v{current.VersionNumber} archived."));
         await db.SaveChangesAsync();
         return new PublishResult(true, timetable, conflicts);

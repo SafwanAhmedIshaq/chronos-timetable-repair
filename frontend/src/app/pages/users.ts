@@ -10,7 +10,7 @@ import { Faculty, Section, User } from '../core/models';
   selector: 'app-users',
   imports: [FormsModule],
   template: `
-    <div class="page-head"><div><h1>Users & roles</h1><p>Admins approve repairs; coordinators manage schedules; faculty and students view published timetables.</p></div></div>
+    <div class="page-head"><div><h1>Users & roles</h1><p>Admins approve repairs; coordinators manage schedules; faculty and students view published exam timetables.</p></div></div>
     <div class="panel-layout">
       <div class="card" style="padding:0">
         <table>

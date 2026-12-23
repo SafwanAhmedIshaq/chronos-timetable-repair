@@ -65,29 +65,29 @@ public static class ScheduleValidator
             // A completed session already happened, so a later disruption cannot invalidate it.
             var completed = fix?.Completed == true;
             if (!completed && problem.FacultyUnavailable.Contains((session.FacultyId, p.SlotId)))
-                conflicts.Add(Hard(ConflictType.FacultyUnavailable, $"{session.Label}: the faculty member is unavailable in this slot.", session.Key));
+                conflicts.Add(Hard(ConflictType.FacultyUnavailable, $"{session.Label}: the invigilator is unavailable in this sitting.", session.Key));
             if (!completed && problem.RoomUnavailable.Contains((p.RoomId, p.SlotId)))
-                conflicts.Add(Hard(ConflictType.RoomUnavailable, $"{session.Label}: room {room.Code} is closed in this slot.", session.Key));
+                conflicts.Add(Hard(ConflictType.RoomUnavailable, $"{session.Label}: room {room.Code} is closed in this sitting.", session.Key));
         }
 
         AddClashes(conflicts, placed, x => (x.Placement.SlotId, x.Placement.RoomId), ConflictType.RoomClash,
             g => $"Room {g.First().Room.Code} is double-booked");
         AddClashes(conflicts, placed, x => (x.Placement.SlotId, x.Session.FacultyId), ConflictType.FacultyClash,
-            g => "A faculty member teaches two classes at once");
+            g => "An invigilator is assigned to two exams at once");
         AddClashes(conflicts, placed, x => (x.Placement.SlotId, x.Session.SectionId), ConflictType.SectionClash,
-            g => "A section has two classes at once");
+            g => "A section has two exams at the same time (student clash)");
 
         // Soft constraints, reported as warnings.
-        foreach (var g in placed.GroupBy(x => (x.Session.OfferingId, x.Slot.Day)).Where(g => g.Count() > 1))
+        foreach (var g in placed.GroupBy(x => (x.Session.SectionId, x.Slot.Day)).Where(g => g.Count() > 1))
             conflicts.Add(new Conflict(ConflictType.SameDayRepeat, ConflictSeverity.Soft,
-                $"{g.First().Session.Label.Split(" #")[0]} meets {g.Count()} times on {TimeSlot.DayNames[g.Key.Day]}.",
+                $"A section sits {g.Count()} exams on {TimeSlot.DayNames[g.Key.Day]}: {string.Join(", ", g.Select(x => x.Session.Label.Split(" #")[0]))}.",
                 g.Select(x => x.Session.Key).ToList()));
         foreach (var g in placed.GroupBy(x => (x.Session.FacultyId, x.Slot.Day)))
         {
             var max = problem.FacultyMaxPerDay.GetValueOrDefault(g.Key.FacultyId, int.MaxValue);
             if (g.Count() > max)
                 conflicts.Add(new Conflict(ConflictType.FacultyOverload, ConflictSeverity.Soft,
-                    $"A faculty member teaches {g.Count()} sessions on {TimeSlot.DayNames[g.Key.Day]} (limit {max}).",
+                    $"An invigilator has {g.Count()} exams on {TimeSlot.DayNames[g.Key.Day]} (limit {max}).",
                     g.Select(x => x.Session.Key).ToList()));
         }
 

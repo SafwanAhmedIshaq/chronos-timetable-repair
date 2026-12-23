@@ -191,7 +191,7 @@ public class OfferingsController(ChronosDbContext db, AuditService audit) : Reso
     protected override async Task ValidateAsync(CourseOffering e)
     {
         e.Course = null; e.Section = null; e.Faculty = null;
-        Require(e.SessionsPerWeek is >= 1 and <= 5, "Sessions per week must be between 1 and 5.");
+        Require(e.SessionsPerWeek is >= 1 and <= 5, "Exam papers per offering must be between 1 and 5.");
         Require(await Db.Courses.AnyAsync(c => c.Id == e.CourseId), "Unknown course.");
         Require(await Db.Sections.AnyAsync(s => s.Id == e.SectionId), "Unknown section.");
         Require(await Db.Faculty.AnyAsync(f => f.Id == e.FacultyId), "Unknown faculty member.");

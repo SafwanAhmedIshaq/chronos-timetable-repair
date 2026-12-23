@@ -54,7 +54,7 @@ public class NotificationService(ChronosDbContext db)
                 {
                     UserId = u.Id,
                     Title = title,
-                    Message = $"Your timetable changed for {string.Join(", ", mine)}. Open My Timetable to see the new times and rooms."
+                    Message = $"Your exam schedule changed for {string.Join(", ", mine)}. Open My Exams to see the new date, sitting and room."
                 });
         }
     }

@@ -24,10 +24,10 @@ import { AuthService, errorMessage } from '../core/auth';
       <section class="hero">
         <div class="brand-mark" style="width:48px;height:48px;font-size:24px;margin-bottom:18px">C</div>
         <h1>Chronos</h1>
-        <p>Academic scheduling and timetable repair. Generate conflict-free timetables with constraint
-           programming, and repair them with minimal disruption when faculty, rooms or slots change.</p>
+        <p>Examination scheduling and timetable repair. Generate clash-free exam timetables with constraint
+           programming, and repair them with minimal disruption when invigilators, rooms or sittings change.</p>
         <ul>
-          <li>CP-SAT timetable generation</li>
+          <li>CP-SAT exam timetable generation (no student clashes)</li>
           <li>Minimal-perturbation repair with side-by-side comparison</li>
           <li>Approval workflow, versions and rollback</li>
         </ul>

@@ -77,7 +77,7 @@ public static class DatabaseInitializer
         if (config.GetValue("Seed:GenerateInitialTimetable", true) && !await db.Timetables.AnyAsync())
         {
             var timetables = scope.ServiceProvider.GetRequiredService<TimetableService>();
-            var generated = await timetables.GenerateAsync("Fall 2026 – Initial timetable", config.GetValue("Solver:TimeLimitSeconds", 15.0));
+            var generated = await timetables.GenerateAsync("Fall 2026 – Final exam timetable", config.GetValue("Solver:TimeLimitSeconds", 15.0));
             if (generated.Timetable is not null)
             {
                 await timetables.PublishAsync(generated.Timetable.Id);

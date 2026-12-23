@@ -13,7 +13,7 @@ import { TimetableGridComponent } from '../shared/timetable-grid';
   template: `
     <div class="page-head">
       <div>
-        <h1>My Timetable</h1>
+        <h1>My Exams</h1>
         @if (t(); as t) { <p>Official version v{{ t.summary.versionNumber }} · published {{ t.summary.publishedAt | date:'medium' }}</p> }
       </div>
       <button class="btn" (click)="print()">Print</button>
@@ -22,9 +22,9 @@ import { TimetableGridComponent } from '../shared/timetable-grid';
     @if (t(); as t) {
       @if (!auth.isStaff() || t.sessions.length) {
         <app-timetable-grid [sessions]="t.sessions" [slots]="slots()" [show]="auth.user()?.facultyId ? 'faculty' : auth.user()?.sectionId ? 'section' : 'all'" />
-        <p class="muted small" style="margin-top:10px">{{ t.sessions.length }} class(es) this week. You are notified whenever an approved change affects them.</p>
+        <p class="muted small" style="margin-top:10px">{{ t.sessions.length }} exam(s) in this exam week. You are notified whenever an approved change affects them.</p>
       } @else {
-        <div class="alert alert-info">Your account is not linked to a faculty member or section. Staff can browse every timetable on the Timetable page.</div>
+        <div class="alert alert-info">Your account is not linked to a faculty member or section. Staff can browse every exam timetable on the Exam Timetable page.</div>
       }
     }`
 })

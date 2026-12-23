@@ -69,7 +69,7 @@ export const STRATEGY_LABEL: Record<RepairStrategy, string> = {
   FullRegeneration: 'Full regeneration (CP-SAT)'
 };
 export function slotLabel(s?: TimeSlot): string {
-  return s ? `${DAYS[s.day].slice(0, 3)} P${s.period} (${s.start.slice(0, 5)}–${s.end.slice(0, 5)})` : '';
+  return s ? `${DAYS[s.day].slice(0, 3)} S${s.period} (${s.start.slice(0, 5)}–${s.end.slice(0, 5)})` : '';
 }
 export function sessionKey(s: { offeringId: number; sessionIndex: number }): string {
   return `${s.offeringId}:${s.sessionIndex}`;

@@ -55,18 +55,18 @@ public static class InfeasibilityDiagnostics
         {
             var free = problem.Slots.Count(t => !problem.FacultyUnavailable.Contains((g.Key, t.Id)));
             if (g.Count() > free)
-                messages.Add($"A faculty member must teach {g.Count()} sessions but is available in only {free} slots ({g.First().Label.Split(" #")[0]} …).");
+                messages.Add($"An invigilator must cover {g.Count()} exams but is available in only {free} slots ({g.First().Label.Split(" #")[0]} …).");
         }
         foreach (var g in problem.Sessions.GroupBy(s => s.SectionId))
             if (g.Count() > problem.Slots.Count)
-                messages.Add($"A section needs {g.Count()} sessions but the week has only {problem.Slots.Count} slots.");
+                messages.Add($"A section needs {g.Count()} exams but the exam week has only {problem.Slots.Count} sittings.");
 
         foreach (var g in problem.Sessions.GroupBy(s => s.RoomType))
         {
             var capacity = problem.Rooms.Where(r => r.Type == g.Key)
                 .Sum(r => problem.Slots.Count(t => !problem.RoomUnavailable.Contains((r.Id, t.Id))));
             if (g.Count() > capacity)
-                messages.Add($"{g.Count()} {g.Key} sessions need placing but only {capacity} {g.Key} room-slots are open.");
+                messages.Add($"{g.Count()} {g.Key} exams need placing but only {capacity} {g.Key} room-slots are open.");
         }
         return messages.Distinct().ToList();
     }

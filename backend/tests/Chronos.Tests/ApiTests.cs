@@ -55,7 +55,7 @@ public class ApiTests(ChronosApiFactory factory) : IClassFixture<ChronosApiFacto
         var dash = await admin.GetFromJsonAsync<JsonElement>("/api/dashboard");
         Assert.Equal(JsonValueKind.Object, dash.GetProperty("published").ValueKind);
         Assert.Equal(0, dash.GetProperty("hardConflicts").GetInt32());
-        Assert.Equal(72, dash.GetProperty("counts").GetProperty("sessions").GetInt32());
+        Assert.Equal(40, dash.GetProperty("counts").GetProperty("sessions").GetInt32());
     }
 
     [Fact]

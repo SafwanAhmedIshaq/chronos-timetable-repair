@@ -14,7 +14,7 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
   imports: [FormsModule, DatePipe],
   template: `
     <div class="page-head">
-      <div><h1>Disruptions</h1><p>Events that can make the published timetable infeasible.</p></div>
+      <div><h1>Disruptions</h1><p>Events that can make the published exam timetable infeasible.</p></div>
     </div>
 
     <div class="grid grid-2">
@@ -23,12 +23,12 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
         <div class="form-grid">
           <div><label>Type</label>
             <select [(ngModel)]="form.type">
-              <option value="FacultyAbsence">Faculty absence</option>
+              <option value="FacultyAbsence">Invigilator absence</option>
               <option value="RoomClosure">Room closure</option>
               <option value="SlotBlocked">Slot blocked (all rooms)</option>
             </select></div>
           @if (form.type === 'FacultyAbsence') {
-            <div><label>Faculty member</label><select [(ngModel)]="form.facultyId">@for (f of faculty(); track f.id) { <option [ngValue]="f.id">{{ f.name }}</option> }</select></div>
+            <div><label>Invigilator</label><select [(ngModel)]="form.facultyId">@for (f of faculty(); track f.id) { <option [ngValue]="f.id">{{ f.name }}</option> }</select></div>
           }
           @if (form.type === 'RoomClosure') {
             <div><label>Room</label><select [(ngModel)]="form.roomId">@for (r of rooms(); track r.id) { <option [ngValue]="r.id">{{ r.code }} — {{ r.name }}</option> }</select></div>
@@ -43,7 +43,7 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
           @if (form.scope === 'slot') {
             <div><label>Time slot</label><select [(ngModel)]="form.timeSlotId">@for (s of slots(); track s.id) { <option [ngValue]="s.id">{{ label(s) }}</option> }</select></div>
           }
-          <div><label>Teaching week (optional)</label><input type="number" min="1" max="20" [(ngModel)]="form.week" placeholder="e.g. 7"></div>
+          <div><label>Exam week (optional)</label><input type="number" min="1" max="20" [(ngModel)]="form.week" placeholder="e.g. 7"></div>
         </div>
         <div class="field" style="margin-top:12px"><label>Reason</label><input [(ngModel)]="form.reason" placeholder="e.g. Medical leave, AC maintenance"></div>
         <button class="btn btn-primary" (click)="save()">Record disruption</button>
@@ -68,7 +68,7 @@ import { DAYS, Disruption, DisruptionType, Faculty, RepairStrategy, Room, STRATE
       <h2>Disruption log</h2>
       <div class="table-wrap">
         <table>
-          <tr><th>Type</th><th>Affects</th><th>When</th><th>Week</th><th>Reason</th><th>Sessions hit</th><th>Status</th><th></th></tr>
+          <tr><th>Type</th><th>Affects</th><th>When</th><th>Week</th><th>Reason</th><th>Exams hit</th><th>Status</th><th></th></tr>
           @for (d of list(); track d.id) {
             <tr>
               <td>{{ typeLabel(d.type) }}</td>
@@ -116,7 +116,7 @@ export class DisruptionsPage implements OnInit {
 
   reload() { this.api.disruptions().subscribe(d => this.list.set(d)); }
   label(s: TimeSlot) { return slotLabel(s); }
-  typeLabel(t: DisruptionType) { return { FacultyAbsence: 'Faculty absence', RoomClosure: 'Room closure', SlotBlocked: 'Slot blocked' }[t]; }
+  typeLabel(t: DisruptionType) { return { FacultyAbsence: 'Invigilator absence', RoomClosure: 'Room closure', SlotBlocked: 'Slot blocked' }[t]; }
   toggle(s: RepairStrategy) { this.strategies.has(s) ? this.strategies.delete(s) : this.strategies.add(s); }
 
   save() {
@@ -130,7 +130,7 @@ export class DisruptionsPage implements OnInit {
     };
     this.api.createDisruption(body).subscribe({
       next: d => {
-        this.toast.success(d.affectedSessions ? `Recorded. ${d.affectedSessions} published session(s) are affected — find repairs next.` : 'Recorded. No published sessions are affected.');
+        this.toast.success(d.affectedSessions ? `Recorded. ${d.affectedSessions} published exam(s) are affected — find repairs next.` : 'Recorded. No published exams are affected.');
         this.form.reason = '';
         this.reload();
       },
